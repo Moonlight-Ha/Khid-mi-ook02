@@ -1,0 +1,103 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// กำหนดให้เป็น sealed เพื่อป้องกันการสืบทอด
+public sealed class GameManager : MonoBehaviour
+{
+    
+    private static GameManager _instance;
+
+    
+    public static GameManager Instance
+    {
+        get
+        {
+            // ถ้า Instance ยังเป็น null (กรณีถูกเรียกใช้ก่อน Awake)
+            if (_instance == null)
+            {
+                Debug.LogError("GameManager instance is null! Is it in the scene?");
+            }
+            return _instance;
+        }
+    }
+
+    [Header("Game State")]
+    public int currentScore = 0;
+    public bool isGamePaused = false;
+
+    [Header("UI Game")]
+    public GameObject pauseMenuUI;
+    public TMP_Text scoreText;
+    public Slider HPBar;
+
+    
+    private void Awake()
+    {
+        
+        if (_instance == null)
+        {
+            
+            _instance = this;
+
+            
+            DontDestroyOnLoad(gameObject);
+
+            Debug.Log("GameManager Singleton Initialized.");
+        }
+        else
+        {
+            
+            Debug.Log("Duplicate GameManager found. Destroying self.");
+            Destroy(gameObject);
+        }
+
+        
+    }
+
+    // ------------------- Singleton Functionality -------------------
+
+    public void UpdateHealthBar(int currentHealth, int maxHealth)
+    {
+        if (HPBar != null)
+        {
+            HPBar.maxValue = maxHealth;
+            HPBar.value = currentHealth;
+            Debug.Log($"Health updated: {currentHealth}/{maxHealth}");
+        }
+        else
+        {
+            Debug.LogWarning("HPBar reference is missing in GameManager.");
+        }
+    }
+    public void AddScore(int amount)
+    {
+        currentScore += amount;
+        scoreText.text = currentScore.ToString();
+        Debug.Log($"Score updated: {currentScore}");
+        // โค้ดสำหรับอัปเดต UI, บันทึกคะแนน ฯลฯ
+    }
+
+    public void TogglePause()
+    {
+        isGamePaused = !isGamePaused;
+        Time.timeScale = isGamePaused ? 0f : 1f;
+        if (pauseMenuUI != null)
+        {
+            pauseMenuUI.SetActive(isGamePaused);
+        }
+        Debug.Log($"Game Paused: {isGamePaused}");
+    }
+    public void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape)) {
+            TogglePause();
+        }
+    }
+
+    public Player player;
+    public Sword sword;
+
+
+   
+}
